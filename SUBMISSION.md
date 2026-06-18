@@ -32,11 +32,9 @@
 - **Headers**:
 
   - `Content-Type: application/json`
-  - `Authorization: Basic <BASE64>` where `<BASE64>` is the Base64 encoding of the literal string:
+  - `Authorization: Basic <BASE64>` where `<BASE64>` is the Base64 encoding of the credential string provided separately (do NOT commit credentials to the repository).
 
-    `fe-test-candidate:HRUIY87zQAbQ7Lvo2OHA4yr8ifQRxcD0jvEVZh2U4qa7YWOywfSJP4kv6MGppwkdi`
-
-  _(i.e., Basic Auth header must be the Base64 of `username:password`)_
+  _(i.e., Basic Auth header must be the Base64 of `username:password` — obtain these from your hiring contact)_
 
 - **JSON Payload** must include the following fields:
 
