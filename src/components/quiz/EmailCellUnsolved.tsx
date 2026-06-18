@@ -17,6 +17,11 @@ const BADGE_GAP = 8; // jarak antara teks email dan badge jika ada
 const createTextMeasurer = () => {
   const canvas = document.createElement("canvas");
   const ctx = canvas.getContext("2d");
+  if (!ctx) {
+    console.warn(
+      "EmailCell: Canvas 2D context unavailable — falling back to character-count estimation."
+    );
+  }
   return (text: string, font: string) => {
     if (!ctx) return text.length * 8;
     ctx.font = font;
@@ -32,13 +37,15 @@ export const computeVisibleEmails = (
   width: number,
   fonts: { text: string; badge: string }
 ): FitResult => {
-  if (!emails || emails.length === 0) return { mode: "empty", visible: [], remaining: 0 };
+  if (!emails || !Array.isArray(emails) || emails.length === 0)
+    return { mode: "empty", visible: [], remaining: 0 };
   if (width <= 0 || Number.isNaN(width)) {
     return { mode: "single", visible: [emails[0]], remaining: emails.length - 1 };
   }
 
   const separatorWidth = measureText(", ", fonts.text);
-  const emailWidths = emails.map((email) => measureText(email ?? "", fonts.text));
+  const safeEmails = emails.map((e) => (typeof e === "string" ? e : String(e ?? "")));
+  const emailWidths = safeEmails.map((email) => measureText(email, fonts.text));
 
   // Lebar badge tergantung sisa item; sertakan padding, border, dan gap dari teks.
   const badgeWidthFor = (remaining: number) => {
@@ -50,9 +57,9 @@ export const computeVisibleEmails = (
   let used = 0;
   let fits = 0;
 
-  for (let i = 0; i < emails.length; i += 1) {
+  for (let i = 0; i < safeEmails.length; i += 1) {
     const nextWidth = used + emailWidths[i] + (i > 0 ? separatorWidth : 0);
-    const remaining = emails.length - (i + 1);
+    const remaining = safeEmails.length - (i + 1);
     const withBadge = nextWidth + (remaining > 0 ? badgeWidthFor(remaining) : 0);
 
     if (withBadge <= width) {
@@ -66,12 +73,12 @@ export const computeVisibleEmails = (
   if (fits >= 2) {
     return {
       mode: "multi",
-      visible: emails.slice(0, fits),
-      remaining: emails.length - fits,
+      visible: safeEmails.slice(0, fits),
+      remaining: safeEmails.length - fits,
     };
   }
 
-  return { mode: "single", visible: [emails[0]], remaining: emails.length - 1 };
+  return { mode: "single", visible: [safeEmails[0]], remaining: safeEmails.length - 1 };
 };
 
 export const EmailCellUnsolved: React.FC<EmailCellProps> = ({ emails }) => {
@@ -95,7 +102,9 @@ export const EmailCellUnsolved: React.FC<EmailCellProps> = ({ emails }) => {
 
     syncFonts();
     // Amati perubahan lebar untuk hitung ulang tanpa reflow berat.
-    const ro = new ResizeObserver(([entry]) => {
+    const ro = new ResizeObserver((entries) => {
+      const entry = entries[0];
+      if (!entry) return;
       setWidth(Math.max(0, Math.floor(entry.contentRect.width)));
     });
     ro.observe(node);
