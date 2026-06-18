@@ -91,7 +91,9 @@ const useElementWidth = (ref: React.RefObject<HTMLElement | null>) => {
   const [w, setW] = useState(0);
   useLayoutEffect(() => {
     if (!ref.current) return;
-    const ro = new ResizeObserver(([entry]) => {
+    const ro = new ResizeObserver((entries) => {
+      const entry = entries[0];
+      if (!entry) return;
       setW(Math.max(0, Math.floor(entry.contentRect.width)));
     });
     ro.observe(ref.current);
@@ -126,7 +128,11 @@ export const EmailCellQuiz: React.FC = () => {
             min={10}
             max={80}
             value={colPct}
-            onChange={(e) => setColPct(Number(e.target.value))}
+            onChange={(e) => {
+              const v = Number(e.target.value);
+              if (!Number.isFinite(v)) return;
+              setColPct(v);
+            }}
           />
           <div className="quiz-note">
             Move the slider to simulate narrow vs wide cell space.
