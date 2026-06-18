@@ -1,12 +1,8 @@
-import React, { useMemo, useRef, useState, useLayoutEffect } from "react";
+import React, { useMemo, useRef, useState } from "react";
 import { EmailCellUnsolved } from "./EmailCellUnsolved";
+import { useElementWidth } from "../../hooks/useElementWidth";
+import type { Row } from "../../types/email";
 import "./quiz.css";
-
-type Row = {
-  id: string;
-  subject: string;
-  recipients: string[];
-};
 
 const CASES: Row[] = [
   {
@@ -86,19 +82,6 @@ const CASES: Row[] = [
     ],
   },
 ];
-
-const useElementWidth = (ref: React.RefObject<HTMLElement | null>) => {
-  const [w, setW] = useState(0);
-  useLayoutEffect(() => {
-    if (!ref.current) return;
-    const ro = new ResizeObserver(([entry]) => {
-      setW(Math.max(0, Math.floor(entry.contentRect.width)));
-    });
-    ro.observe(ref.current);
-    return () => ro.disconnect();
-  }, []);
-  return w;
-};
 
 export const EmailCellQuiz: React.FC = () => {
   const [colPct, setColPct] = useState(40); // percentage width of recipients column
